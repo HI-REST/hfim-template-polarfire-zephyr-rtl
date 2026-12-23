@@ -50,9 +50,11 @@ In the docker form hfim-sim-rtl runs from its image; with
 and the testbenches on the host, without root (rocket4's testbench takes
 about a minute of Verilator with six jobs once Verilator is built).
 
-Each testbench holds the 256 MiB DRAM and the four cores: about 530 MB of
-memory per worker, 1.1 GB for the golden, which also writes the
-checkpoints (15 MB on disk).
+Each testbench holds the 256 MiB DRAM, the four cores and the golden's
+checkpoints: a row's testbench started from them peaked at 1.08 to 1.09
+GB of memory (four rows measured, native), and the golden, which writes
+them (15 MB on disk), at 1.11 GB (hfim-sim-rtl 0.9.0's own measurement):
+plan on about 1.1 GB per worker.
 
 ## Run
 
@@ -101,18 +103,41 @@ before its cycle and a masked fault whose whole state is the golden's
 again stops early: 10 to 20 s for most masked rows, up to about 5 minutes.
 A crash takes 37 to 101 s.
 
-**Why the campaigns state `timeout: 2400` and `hang_icount_factor: 2`.** A
+**Why `hang_icount_factor: 2` and `timeout: auto`.** A
 row that hangs runs to the cycle budget, `hang_icount_factor` times the
 golden's cycles: 12,214,722 cycles with 2 (hfim's default on RTL, 10,
 would be about 61 million, some 20 minutes a hang). Those rows are the
 longest: 346 to 589 s here, about 1.7 to 2 times the golden's wall time,
-from the checkpoint before the fault to the budget. A Zephyr fault that
-traps again inside its own handler never reaches `z_fatal_error` and runs
-to the budget too. `timeout` is only the wall-clock cap of one row,
-kept above the longest row on a loaded host (about four times it), so the
-cycle budget, not the wall clock, decides a `timeout`. `timeout: auto`
-scales from the golden's wall time and is left for when its rule for RTL
-is settled for a design this long.
+from the checkpoint before the fault to the budget. Factor 2 is enough
+for this program: the four timeout rows of `zephyr_pi_register`, run
+again to 4 times the golden's cycles with a trace of every retirement,
+still had not ended and were where they were at 2 times (see "What a
+timeout is" below). `timeout` is only the wall-clock cap of one row: on
+RTL `auto` is `timeout_factor` (1.5) times `hang_icount_factor` times 2
+times the golden's wall time (hfim 1.25.2 and later), about 2,600 s for
+this golden, some four times the longest row, and it follows the factor
+and the host's speed, so the cycle budget, not the wall clock, decides a
+`timeout`. A row the cap still stops is an `infrastructure_failure`, not
+a `timeout`. (The runs above stated `timeout: 2400`, close to it.)
+
+**What a timeout is.** In those four rows no run was slow: three are
+faults in Zephyr's own fault handling and one is the program waiting
+forever.
+
+- `x2` (the stack pointer) on the arriving core, twice: the core's trap
+  handler traps again on its first stack access, forever, and never
+  reaches `z_fatal_error`; the other cores idle.
+- `x2` once more: the exception dump starts on the console (`E: `) and
+  stops, the core printing it and the other three spinning on kernel
+  spinlocks; `z_fatal_error` is not reached either.
+- `x10` (`a0`, `test_thread`'s pointer to the shared counter): the
+  thread's `atomic_dec` misses the counter, so `main` sleeps in
+  `k_sleep` forever.
+
+So a `timeout` here counts faults that break Zephyr's fault handling
+before `z_fatal_error` as well as true hangs of the program; none of the
+four prints `ZEPHYR FATAL ERROR`, the text QEMU's campaigns read as a
+crash.
 
 ## Build
 
@@ -199,9 +224,10 @@ the same golden, cycle for cycle, and a seed the same rows.
   reads `ZEPHYR FATAL ERROR` on the console), or trapping before Zephyr
   has a handler. A `timeout` is a run that reaches the cycle budget,
   `hang_icount_factor` times the golden's cycles (2 here: about 12.2
-  million cycles), whatever its cores are doing; `timeout` (2400 s) is
-  only the wall-clock cap of one row. On QEMU a timeout is a wall-clock
-  limit.
+  million cycles), whatever its cores are doing (a fault that keeps
+  Zephyr's fault handler from reaching `z_fatal_error` is one); `timeout:
+  auto` is only the wall-clock cap of one row. On QEMU a timeout is a
+  wall-clock limit.
 - **The result.** `th_buffer` is read at the end as a load would read it:
   from the D-cache of the core that holds its line Dirty, else from the
   DRAM, with the stores still on their way laid on. The golden proves that

@@ -25,7 +25,9 @@ observable_outputs:
 # the golden's cycles (about 12.2 million) and is a timeout; the default
 # 10x would be about 20 minutes a hang.
 hang_icount_factor: 2
-# The wall-clock cap of one row, in seconds, above the longest row: a row
-# that runs to the cycle budget takes about 10 minutes on one core of a
-# loaded host. Not auto (1.5x the golden's wall time).
-timeout: 2400
+# The wall-clock cap of one row. On RTL auto is timeout_factor (1.5) x
+# hang_icount_factor x 2 x the golden's wall time (hfim 1.25.2 and later):
+# about 2,600 s here, against about 10 minutes for a row that runs to the
+# cycle budget on a loaded host. It follows the factor and the host, so the
+# cycle budget, not the wall clock, decides a timeout.
+timeout: auto
