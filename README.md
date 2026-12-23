@@ -39,6 +39,9 @@ every injection as masked, sdc, crash or timeout. Later runs reuse both.
 
 ## What you need
 
+This is template 0.1.0. `hfim.yaml` pins hfim `>=1.26.0,<2` and
+`hfim-sim-rtl@0.9.0`, and every campaign follows it.
+
 | Piece | How | Why |
 |---|---|---|
 | hfim 1.26.0 or later | `hfim update` | `num_cores: 4` on RTL, `target_core` (a core, a list, `random`, `arriving`), `injection_mode: breakpoint` with `inject_at_symbol` on RTL (the golden's arrivals) |
@@ -95,7 +98,7 @@ within one form two goldens give the same file byte for byte.
 
 **Ten rows of each:**
 
-| Campaign | masked | sdc | crash | timeout | campaign | `hfim run`, build and golden included (native / docker) |
+| Campaign | masked | sdc | crash | timeout | the ten rows, native / docker | `hfim run` with build and golden, native / docker |
 |---|---|---|---|---|---|---|
 | `zephyr_pi_register` | 4 | 0 | 2 | 4 | 766 s / 741 s | 1155 s / 1158 s |
 | `zephyr_pi_register_window` | 8 | 0 | 1 | 1 | 333 s / 319 s | 737 s / 737 s |
