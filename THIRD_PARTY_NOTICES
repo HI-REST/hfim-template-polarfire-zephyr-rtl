@@ -1,0 +1,24 @@
+Third-party notices
+
+HFIM's own files in this repository are under the MIT License (LICENSE).
+The following paths keep the terms of their upstream projects.
+
+benchmarks/zephyr_pi/src/main.c
+benchmarks/zephyr_pi/CMakeLists.txt
+  Zephyr's samples/arch/smp/pi, Copyright (c) 2019 Synopsys, Inc., with
+  fim_init()/fim_exit() and the result buffer added (the same files as the
+  QEMU template hfim-template-polarfire-zephyr-qemu).
+  Licence: Apache-2.0 (LICENSES/Apache-2.0.txt), as marked in each file.
+
+What the build uses but this repository does not contain:
+
+Zephyr 3.7.2 (github.com/zephyrproject-rtos/zephyr at
+d1978d9a35e360325c2cd309e7a456b6145bae48), its board
+mpfs_icicle/polarfire/smp unmodified, and the Zephyr SDK 0.16.8, fetched by
+tools/Dockerfile.build. Licence: Apache-2.0, as marked in their files.
+
+The core this template runs: Rocket Chip (github.com/chipsalliance/rocket-chip
+at commit 052ab7b5bfc43d21022399bdb3561874286a3eaa), under the Apache
+License 2.0 and a BSD 3-clause licence, with hardfloat under a BSD 3-clause
+licence, is generated, vendored and verilated by the simulator package
+hfim-sim-rtl, whose NOTICE.md and THIRD_PARTY_NOTICES list it.
