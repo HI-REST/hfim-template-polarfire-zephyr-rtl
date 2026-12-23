@@ -4,12 +4,13 @@
 template: hfim-template-polarfire-zephyr-rtl
 version: 0.1.0
 description: >-
-  Zephyr SMP on four Rocket cores (RV64GC, a relative of the PolarFire
-  SoC's U54, no L2) on the RTL backend: hfim-sim-rtl's rocket4 design,
-  verilated, with bit flips in the integer registers of a core at a clock
-  cycle or at a core's arrival at a symbol. The program is the QEMU
-  template's zephyr_pi on the same Zephyr; it is not the PolarFire board
-  and does not estimate the board's reliability.
+  Zephyr SMP (the QEMU template's zephyr_pi, same Zephyr) on four Rocket
+  cores, RV64GC, a relative of the PolarFire SoC's U54, with no L2:
+  hfim-sim-rtl's rocket4, verilated, bit flips in a core's integer
+  registers at a clock cycle or at a core's arrival at a symbol. The real
+  U54 has ECC on its caches and an L2, and this design has neither, so it
+  does not estimate the board's reliability. The comparison with the
+  PolarFire board is pending, no date set.
 
 # Pinned so a campaign forked from this template reproduces years later.
 core: ">=1.26.0,<2"  # 1.26.0: num_cores 4 on RTL, target_core (number, list, random, arriving), breakpoint arrivals with inject_at_symbol
