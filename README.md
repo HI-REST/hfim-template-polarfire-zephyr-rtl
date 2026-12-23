@@ -8,7 +8,7 @@ program is the one of the QEMU template
 [hfim-template-polarfire-zephyr-qemu](https://github.com/HI-REST/hfim-template-polarfire-zephyr-qemu),
 `zephyr_pi`, from the same source on the same Zephyr (3.7.2), so a fault
 list can run on both. See the
-[RTL backend](https://github.com/HI-REST/hfim/blob/main/docs/backends/rtl.md#several-cores-rocket4)
+[RTL backend](https://github.com/HI-REST/hfim/blob/main/docs/backends/rtl-reference.md#several-cores-rocket4)
 page.
 
 **What this design is, and is not.** Rocket is a relative of the U54, the
@@ -28,6 +28,9 @@ From a machine with hfim and Docker:
     cd ~/my-rocket-campaigns
     hfim setup
     hfim run campaigns/zephyr_pi_register.yaml
+
+`hfim init` also takes a clone or a path of this repository in place of
+the name (`hfim init ./hfim-template-polarfire-zephyr-rtl ~/my-rocket-campaigns`).
 
 `hfim setup` installs what `hfim.yaml` pins, hfim-sim-rtl 0.9.0. The
 first `hfim run` builds `zephyr_pi` (Zephyr in a Docker image this
@@ -87,8 +90,11 @@ cores; the first ten of the campaigns' 20):
 | `zephyr_pi_register` | 4 | 0 | 2 | 4 | 1117 s |
 | `zephyr_pi_register_window` | 8 | 0 | 1 | 1 | 800 s |
 
-The docker form gives the same golden (cycles, arrivals, cores, result)
-and the same ten rows of each campaign, every column but the times. Ten rows say little about rates (Wilson 95% on 4 of 10: 17% to 69%); they
+The docker form gave the same golden (cycles, arrivals, cores, result)
+and the same ten rows of each campaign, every column but the times, on a
+pre-release image of hfim-sim-rtl 0.9.0 whose testbench is older than the
+release's: those docker numbers are pending a rerun on the released image.
+Ten rows say little about rates (Wilson 95% on 4 of 10: 17% to 69%); they
 show the campaigns run. Every `zephyr_pi_register` row has `target_core`
 equal to `arrival_core`. A row starts from the golden's last checkpoint
 before its cycle and a masked fault whose whole state is the golden's
