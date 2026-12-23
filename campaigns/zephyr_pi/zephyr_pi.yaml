@@ -27,7 +27,7 @@ observable_outputs:
 hang_icount_factor: 2
 # The wall-clock cap of one row. On RTL auto is timeout_factor (1.5) x
 # hang_icount_factor x 2 x the golden's wall time (hfim 1.25.2 and later):
-# about 2,600 s here, against about 10 minutes for a row that runs to the
+# 2,250 to 2,500 s here, against about 10 minutes for a row that runs to the
 # cycle budget on a loaded host. It follows the factor and the host, so the
 # cycle budget, not the wall clock, decides a timeout.
 timeout: auto

@@ -74,51 +74,57 @@ is the board's campaign (hfim-template-polarfire-zephyr-hardware,
 of `random`; with `random` (the board's) the fault's core is drawn apart
 from the arrival and is the arriving core in about one row of four.
 
-**The golden** (native, hfim-sim-rtl 0.9.0, one run): 6,107,361 cycles;
-`fim_init` retired by core 0 at cycle 196,818 and `fim_exit` by core 0 at
-the end, so the window is 5,910,543 cycles; `th_buffer` holds the first
-240 digits of pi in all 16 rows; `cpu_harts` `[0, 1, 2, 3]`. 16 arrivals
-at `test_thread`, four per core, by cycle on cores 0, 1, 3, 2 in each of
-four rounds (cycles 222,275 to 4,664,286). Two goldens taken apart are
-equal to the cycle, with the same checkpoints byte for byte. It takes
-about 7 minutes of one core (425 to 440 s, load near 60 on 64 cores) and
-writes 15 MB of checkpoints.
+**Measured with** hfim 1.26.0 at commit 1bfba32 (1.26.0's final head
+differs from it only in the RTL replay checks, which a drawn campaign does
+not use), hfim-sim-rtl 0.9.0 in both forms: native, and the docker image
+`hfim-sim-rtl:0.9.0` built from the package's release commit e756fc1
+(image `fe0a657051fc`); local, load 56 to 62 on 64 cores, five workers,
+seed 1234, the first ten rows of each campaign's 20.
 
-**Ten rows of each** (native, seed 1234, five workers, load 58 to 70 on 64
-cores; the first ten of the campaigns' 20):
+**The golden**, four of them (each campaign measures its own, in each
+form), all equal: 6,107,361 cycles; `fim_init` retired by core 0 at cycle
+196,818 and `fim_exit` by core 0 at the end, so the window is 5,910,543
+cycles; `th_buffer` holds the first 240 digits of pi in all 16 rows;
+`cpu_harts` `[0, 1, 2, 3]`; the D-cache check 1060 of 1060 lines. 16
+arrivals at `test_thread`, four per core, by cycle on cores 0, 1, 3, 2 in
+each of four rounds (cycles 222,275 to 4,664,286), the same in both forms.
+A golden takes 375 to 415 s of one core and writes 15 MB of checkpoints.
+The records of the two forms are equal; the checkpoint files are not
+(native and docker run separately compiled testbench binaries), and
+within one form two goldens give the same file byte for byte.
 
-| Campaign | masked | sdc | crash | timeout | wall, golden included |
-|---|---|---|---|---|---|
-| `zephyr_pi_register` | 4 | 0 | 2 | 4 | 1117 s |
-| `zephyr_pi_register_window` | 8 | 0 | 1 | 1 | 800 s |
+**Ten rows of each:**
 
-The docker form gave the same golden (cycles, arrivals, cores, result)
-and the same ten rows of each campaign, every column but the times, on a
-pre-release image of hfim-sim-rtl 0.9.0 whose testbench is older than the
-release's: those docker numbers are pending a rerun on the released image.
-Ten rows say little about rates (Wilson 95% on 4 of 10: 17% to 69%); they
-show the campaigns run. Every `zephyr_pi_register` row has `target_core`
-equal to `arrival_core`. A row starts from the golden's last checkpoint
-before its cycle and a masked fault whose whole state is the golden's
-again stops early: 10 to 20 s for most masked rows, up to about 5 minutes.
-A crash takes 37 to 101 s.
+| Campaign | masked | sdc | crash | timeout | campaign | `hfim run`, build and golden included (native / docker) |
+|---|---|---|---|---|---|---|
+| `zephyr_pi_register` | 4 | 0 | 2 | 4 | 766 s / 741 s | 1155 s / 1158 s |
+| `zephyr_pi_register_window` | 8 | 0 | 1 | 1 | 333 s / 319 s | 737 s / 737 s |
+
+The docker form gives the same ten rows of each campaign as the native
+one, every column but the times (10 of 10 rows on 23 columns, and 10 of 10
+on 20). Ten rows say little about rates (Wilson 95% on 4 of 10: 17% to
+69%); they show the campaigns run. Every `zephyr_pi_register` row has
+`target_core` equal to `arrival_core`. A row starts from the golden's last
+checkpoint before its cycle and a masked fault whose whole state is the
+golden's again stops early: about 10 s for most masked rows, up to about
+5 minutes (320 s). A crash takes 30 to 106 s.
 
 **Why `hang_icount_factor: 2` and `timeout: auto`.** A
 row that hangs runs to the cycle budget, `hang_icount_factor` times the
 golden's cycles: 12,214,722 cycles with 2 (hfim's default on RTL, 10,
 would be about 61 million, some 20 minutes a hang). Those rows are the
-longest: 346 to 589 s here, about 1.7 to 2 times the golden's wall time,
+longest: 321 to 660 s here, about 0.8 to 1.8 times the golden's wall time,
 from the checkpoint before the fault to the budget. Factor 2 is enough
 for this program: the four timeout rows of `zephyr_pi_register`, run
 again to 4 times the golden's cycles with a trace of every retirement,
 still had not ended and were where they were at 2 times (see "What a
 timeout is" below). `timeout` is only the wall-clock cap of one row: on
 RTL `auto` is `timeout_factor` (1.5) times `hang_icount_factor` times 2
-times the golden's wall time (hfim 1.25.2 and later), about 2,600 s for
-this golden, some four times the longest row, and it follows the factor
+times the golden's wall time (hfim 1.25.2 and later), 2,252 to 2,492 s
+in these runs, more than three times the longest row, and it follows the factor
 and the host's speed, so the cycle budget, not the wall clock, decides a
 `timeout`. A row the cap still stops is an `infrastructure_failure`, not
-a `timeout`. (The runs above stated `timeout: 2400`, close to it.)
+a `timeout`; none was stopped here.
 
 **What a timeout is.** In those four rows no run was slow: three are
 faults in Zephyr's own fault handling and one is the program waiting
