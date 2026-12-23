@@ -235,13 +235,19 @@ the same golden, cycle for cycle, and a seed the same rows.
 - `benchmarks/zephyr_pi/`: the QEMU template's `zephyr_pi` (Zephyr's
   `samples/arch/smp/pi` with `fim_init()`/`fim_exit()` and the 16 results
   in `th_buffer`), and `benchmarks/common/` with `fim_init`, `fim_exit` and
-  `fim_cpu_hart`; both byte for byte the QEMU template's.
+  `fim_cpu_hart`; both the QEMU template's code line for line, with three
+  comments corrected for this template (prj.conf names `tools/build.sh`,
+  `main.c` the 4 CPUs, `fim_zephyr.h` how a run ends on RTL).
 - `campaigns/`: the two campaigns; `zephyr_pi/zephyr_pi.yaml` holds what
   they share (the benchmark, its ELF, the observable, the machine, the
   fault family, the cycle budget and the wall-clock cap).
 - `zephyr/`: `smp_4cpu.conf` (the QEMU template's), `rocket4.overlay`
   and `rocket4.conf`.
-- `tools/build.sh` and `tools/Dockerfile.build`: the build.
+- `tools/build.sh` and `tools/Dockerfile.build`: the build. The
+  Dockerfile is the QEMU template's, kept byte for byte so both templates
+  share its image (the tag is the file's hash); its comments name that
+  template's `tools/build_all.sh`, the HSS and the xPack compiler, none of
+  which this template has or uses.
 - `board.yaml`: the machine.
 
 ## Licences

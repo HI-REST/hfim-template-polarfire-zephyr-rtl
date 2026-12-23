@@ -6,8 +6,9 @@ The following paths keep the terms of their upstream projects.
 benchmarks/zephyr_pi/src/main.c
 benchmarks/zephyr_pi/CMakeLists.txt
   Zephyr's samples/arch/smp/pi, Copyright (c) 2019 Synopsys, Inc., with
-  fim_init()/fim_exit() and the result buffer added (the same files as the
-  QEMU template hfim-template-polarfire-zephyr-qemu).
+  fim_init()/fim_exit() and the result buffer added (the QEMU template
+  hfim-template-polarfire-zephyr-qemu's files, one comment of main.c
+  corrected). CMakeLists.txt carries no copyright line; REUSE.toml names it.
   Licence: Apache-2.0 (LICENSES/Apache-2.0.txt), as marked in each file.
 
 What the build uses but this repository does not contain:
