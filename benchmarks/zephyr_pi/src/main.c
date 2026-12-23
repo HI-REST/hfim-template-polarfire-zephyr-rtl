@@ -5,7 +5,7 @@
  *
  * Zephyr's samples/arch/smp/pi as an hfim benchmark: 16 threads compute
  * the first 240 digits of pi independently, spread by the scheduler over
- * the 4 U54 cores. Changes from the sample: fim_init()/fim_exit() bracket
+ * the 4 CPUs. Changes from the sample: fim_init()/fim_exit() bracket
  * the computation, the 16 results are the observable (th_buffer), and the
  * timing and printing are gone (they are not part of the result).
  */

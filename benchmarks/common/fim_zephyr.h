@@ -3,16 +3,16 @@
 
 /*
  * The hfim benchmark contract for a Zephyr app on a machine with no exit
- * device (PolarFire under QEMU has no sifive_test).
+ * device (PolarFire under QEMU, rocket4: fim_exit writes no device).
  *
  * fim_init() marks where the measured work starts: the golden counts how
  * often each instruction runs from here to fim_exit(), and the campaign
  * draws its injection points and hit counts from that window.
  *
- * fim_exit(code) marks the end. FIM stops at its breakpoint, reads the
- * observables and takes `code` as the exit code: 0 finished, 1 the
- * program's own check caught a fault (detected), >1 crash. Nothing after
- * the breakpoint matters, so it only loops.
+ * fim_exit(code) marks the end. FIM stops there (QEMU: its breakpoint; RTL:
+ * a core retiring it), reads the observables and takes `code` as the exit
+ * code: 0 finished, 1 the program's own check caught a fault (detected),
+ * >1 crash. Nothing after it matters, so it only loops.
  */
 #ifndef FIM_ZEPHYR_H
 #define FIM_ZEPHYR_H
