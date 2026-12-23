@@ -1,0 +1,27 @@
+# zephyr_pi: see benchmarks/zephyr_pi/src/main.c.
+#
+# One bit of one of x1..x31 of a core flipped at a clock cycle drawn
+# uniformly over the golden's window, from the first retirement of
+# fim_init by any core to the cycle before the end (icount: the instant is
+# a cycle of the whole machine, the four cores share one clock). The core
+# is drawn last, uniformly over the four, whatever it runs then: a pi
+# thread, the scheduler or the idle loop.
+#
+#   hfim run campaigns/zephyr_pi_register_window.yaml
+
+campaign_name: "zephyr_pi_register_window"
+description: "register SEU on a random Rocket core at a uniform cycle, Zephyr SMP pi (rocket4)"
+
+include: zephyr_pi/zephyr_pi.yaml
+target_core: random
+
+seed: 1234
+num_injections: 20
+num_workers: 4
+
+injection_mode: "icount"
+
+target_registers: [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16,
+                   x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31]
+
+output_dir: "results/zephyr_pi_register_window"

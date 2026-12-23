@@ -1,0 +1,31 @@
+# What every campaign of zephyr_pi shares: which benchmark, the file its
+# build leaves, what a correct run produces, and the machine: the four
+# Rocket cores of hfim-sim-rtl's rocket4 (board.yaml). See
+# benchmarks/zephyr_pi/src/main.c. Built by tools/build.sh.
+
+benchmark: "zephyr_pi"
+elf_path: "build/zephyr_pi/zephyr.elf"
+
+simulator_backend: rtl
+arch: riscv64               # rocket4 is chosen by the board, hfim-rtl-rocket4
+num_cores: 4                # the design's four cores; target_core picks the one a fault hits
+
+fault: register             # x1..x31 of a core: rocket4's only targets in hfim-sim-rtl 0.9.0
+fault_model: single_bit_flip
+
+# Read at the end and compared with the golden: the 16 results.
+observable_outputs:
+  comparison: "exact"
+  variables:
+    - name: "th_buffer"
+      type: "uint8_t[3856]"     # 16 x (240 digits + NUL)
+
+# A run ends at the retirement of fim_exit by any core, or as crash at the
+# retirement of z_fatal_error (Zephyr's fatal handler). A hang runs to 2x
+# the golden's cycles (about 12.2 million) and is a timeout; the default
+# 10x would be about 20 minutes a hang.
+hang_icount_factor: 2
+# The wall-clock cap of one row, in seconds, above the longest row: a row
+# that runs to the cycle budget takes about 10 minutes on one core of a
+# loaded host. Not auto (1.5x the golden's wall time).
+timeout: 2400

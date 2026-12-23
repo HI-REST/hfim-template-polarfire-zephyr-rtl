@@ -1,0 +1,48 @@
+# What this template is, and what it needs to run.
+# `hfim doctor` reads this and tells you what is missing.
+
+template: hfim-template-polarfire-zephyr-rtl
+version: 0.1.0
+description: >-
+  Zephyr SMP on four Rocket cores (RV64GC, a relative of the PolarFire
+  SoC's U54, no L2) on the RTL backend: hfim-sim-rtl's rocket4 design,
+  verilated, with bit flips in the integer registers of a core at a clock
+  cycle or at a core's arrival at a symbol. The program is the QEMU
+  template's zephyr_pi on the same Zephyr; it is not the PolarFire board
+  and does not estimate the board's reliability.
+
+# Pinned so a campaign forked from this template reproduces years later.
+core: ">=1.26.0,<2"  # 1.26.0: num_cores 4 on RTL, target_core (number, list, random, arriving), breakpoint arrivals with inject_at_symbol
+simulator: hfim-sim-rtl@0.9.0  # 0.9.0: the rocket4 design (four Rocket cores, coherent L1 D-caches, no L2), board hfim-rtl-rocket4
+
+board: board.yaml
+
+# hfim run and hfim build compile a benchmark with this command, not with
+# hfim-sdk: Zephyr builds with its own SDK. It runs in a Docker image
+# tools/Dockerfile.build defines (the QEMU template's file byte for byte),
+# so Docker is all a machine needs. See README.md "Build".
+build: tools/build.sh
+# What else the build reads, besides benchmarks/<name>/: hfim run rebuilds
+# a benchmark when the content of any of these changed since it was built.
+build_inputs:
+  - benchmarks/common
+  - zephyr
+  - tools/build.sh
+  - tools/Dockerfile.build
+
+# The compiler, by what it is. With ZEPHYR_BASE unset the build runs in the
+# image tools/Dockerfile.build defines, identified by that file's content.
+# With ZEPHYR_BASE set it runs on this machine's own toolchain, identified
+# by the items below: the compiler by its binary, Zephyr by its commit,
+# west by its version. Their install paths never count. A native build
+# needs every variable named here; one that is missing is refused.
+toolchain:
+  image: tools/Dockerfile.build
+  native_when: ZEPHYR_BASE
+  native:
+    binaries:
+      - ${ZEPHYR_SDK_INSTALL_DIR}/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc
+    git:
+      - ${ZEPHYR_BASE}
+    commands:
+      - ${ZEPHYR_PYTHON} -m west --version
