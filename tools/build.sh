@@ -16,7 +16,8 @@
 # It needs Zephyr 3.7.2 and the Zephyr SDK 0.16.8. With ZEPHYR_BASE unset
 # it builds them into a Docker image (tools/Dockerfile.build, the QEMU
 # template's file byte for byte, so the two templates share one image and
-# one compiler) and runs itself there. hfim run and hfim build call it that
+# one compiler; its comments name the QEMU template's build_all.sh and the
+# HSS's xPack compiler, which this build does not use) and runs itself there. hfim run and hfim build call it that
 # way, through `build:` in ../hfim.yaml.
 #
 # Usage:
@@ -30,6 +31,8 @@
 # With no arguments it builds benchmarks/zephyr_pi into build/zephyr_pi/.
 # APP_DIR builds that Zephyr application into build/<its name>/, or into
 # WORKDIR when given, with the same board, fragment, overlay and conf.
+# In the Docker image only this repository is mounted, so APP_DIR and
+# WORKDIR must be inside it there (a native build takes any path).
 # HFIM_BUILD_CONTAINER names the build's container (default
 # hfim_zephyr_build_<pid>).
 set -euo pipefail
@@ -51,7 +54,14 @@ if [ -z "${ZEPHYR_BASE:-}" ]; then
         docker build --platform "$PLATFORM" -t "$IMAGE" -f "$HERE/Dockerfile.build" "$HERE"
     fi
     ARGS=()
-    for a in "$@"; do ARGS+=("$(cd "$(dirname "$a")" 2>/dev/null && pwd)/$(basename "$a")"); done
+    for a in "$@"; do
+        p="$(cd "$(dirname "$a")" 2>/dev/null && pwd)/$(basename "$a")"
+        case "$p" in
+            "$ROOT"/*) ARGS+=("$p") ;;
+            *) echo "FAIL: $a is outside $ROOT, the only directory the build image mounts;" \
+                    "put it inside the repository, or build natively (ZEPHYR_BASE)"; exit 1 ;;
+        esac
+    done
     exec docker run --rm --name "${HFIM_BUILD_CONTAINER:-hfim_zephyr_build_$$}" \
         --platform "$PLATFORM" -u "$(id -u):$(id -g)" -e HOME=/tmp \
         -v "$ROOT:$ROOT" -w "$ROOT" "$IMAGE" "$HERE/build.sh" ${ARGS[@]+"${ARGS[@]}"}
