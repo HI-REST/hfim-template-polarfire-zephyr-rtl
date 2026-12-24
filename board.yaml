@@ -1,0 +1,85 @@
+# hfim-rtl-rocket4: hfim-sim-rtl's rocket4 design (0.9.0), four Rocket
+# cores of Rocket Chip at commit 052ab7b (Apache-2.0 and BSD-3-Clause),
+# verilated, on one clock. Rocket is a relative of the PolarFire SoC's U54
+# (both are RV64GC in-order cores with a five-stage pipeline), not the U54:
+# each core has a 32 KiB I-cache and a 32 KiB D-cache, the D-caches kept
+# coherent by a TileLink broadcast hub, and there is no L2 and no E51
+# monitor core. The real U54 has ECC on its
+# caches and sits behind a 2 MiB L2, and this design has neither, so a
+# campaign here does not estimate the board's reliability. The comparison
+# with the PolarFire board is pending; no date is set for it.
+
+board:
+  name: hfim-rtl-rocket4
+  vendor: "Rocket Chip (open source, CHIPS Alliance), as hfim-sim-rtl verilates it"
+  soc: "rocket4 (four Rocket tiles, no L2)"
+  architecture: riscv64
+  notes: >-
+    Four Rocket RV64GC cores, a relative of the U54, with 32 KiB L1 I- and
+    D-caches each, coherent D-caches, no L2 and no ECC, 256 MiB of DRAM.
+    It is not the PolarFire SoC: the U54 has ECC on its caches and an L2,
+    and this design has neither, so it does not estimate the board's
+    reliability. The comparison with the PolarFire board is pending, with
+    no date set.
+
+# Hart ids 0 to 3, one per Rocket tile; target_core k is hart k. Zephyr's
+# CPU i runs on hart i (CONFIG_RV_BOOT_HART=0, zephyr/rocket4.conf), so
+# target_core i is Zephyr CPU i, as on the QEMU template (where CPU i is
+# U54_(i+1), target_cluster 1, target_core i).
+cpu:
+  cores: 4
+  harts:
+    - {hart: 0, core: "rocket0", cluster: 0, role: "Zephyr CPU 0 (boot, runs main)"}
+    - {hart: 1, core: "rocket1", cluster: 0, role: "Zephyr CPU 1"}
+    - {hart: 2, core: "rocket2", cluster: 0, role: "Zephyr CPU 2"}
+    - {hart: 3, core: "rocket3", cluster: 0, role: "Zephyr CPU 3"}
+
+memory_map:
+  regions:
+    - name: "BOOTROM"
+      start: "0x10000"
+      size: "64kB"
+      type: "rom"
+      notes: "every hart starts here and jumps to 0x80000000 (a0 = mhartid)"
+    - name: "CLINT"
+      start: "0x02000000"
+      size: "64kB"
+      type: "device"
+      notes: "msip and mtimecmp per hart, one mtime: one tick every 100 cycles"
+    - name: "PLIC"
+      start: "0x0C000000"
+      size: "64MB"
+      type: "device"
+      notes: "no interrupt source is wired; zephyr_pi uses none"
+    - name: "UART"
+      start: "0x60000000"
+      size: "4kB"
+      type: "device"
+      device: "uart"
+      notes: "16550 subset, registers 4 bytes apart (reg-shift 2, as MMUART): Zephyr's console (uart1)"
+    - name: "EXIT"
+      start: "0x60000800"
+      size: "4"
+      type: "device"
+      device: "sifive_test"
+      notes: "Zephyr's fim_exit writes nothing; a run ends at its retirement"
+    - name: "DRAM"
+      start: "0x80000000"
+      size: "256MB"
+      type: "dram"
+      notes: "Zephyr links at 0x80000000 (the board's sram1, 8 MiB)"
+
+caches:
+  notes: >-
+    Per core: L1 I-cache and D-cache, 32 KiB, 8 ways, 64-byte lines; the
+    D-caches coherent through a TileLink broadcast hub; no L2; no ECC. The
+    U54 has ECC on its L1 caches and a 2 MiB L2 with ECC. Faults in the
+    caches are not targets in hfim-sim-rtl 0.9.0.
+
+injection_targets:
+  register:
+    enabled: true
+  memory:
+    enabled: false   # rocket4 takes register faults only (hfim-sim-rtl 0.9.0)
+  cache:
+    enabled: false

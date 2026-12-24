@@ -1,0 +1,59 @@
+/* SPDX-FileCopyrightText: 2026 HI-REST and the HFIM contributors */
+/* SPDX-License-Identifier: MIT */
+
+/*
+ * Zephyr's mpfs_icicle/polarfire/smp board (the QEMU template's, upstream,
+ * unchanged) on hfim-sim-rtl's rocket4: four Rocket cores, hart ids 0 to 3
+ * (on PolarFire the E51 is hart 0 and U54_1..4 are harts 1 to 4).
+ *
+ * Harts: cpu@0 to cpu@3 run Zephyr, cpu@4 is not there. With
+ * CONFIG_RV_BOOT_HART=0 (rocket4.conf) Zephyr's CPU i is hart i, the
+ * campaign's target_core i (fim_cpu_hart reads 0, 1, 2, 3).
+ *
+ * Devices: rocket4 has the CLINT (0x2000000) and the PLIC (0xc000000) at
+ * the board's addresses, the console UART (a 16550 subset, registers 4
+ * bytes apart, as MMUART) at 0x60000000, and nothing else. The console,
+ * uart1, moves there; the board's other controllers are switched off, since
+ * their init would take an access fault.
+ *
+ * RAM: the board's sram1, 8 MiB at 0x80000000 where Zephyr links, lies
+ * inside rocket4's 256 MiB DRAM at 0x80000000, so it stays as it is.
+ */
+/ {
+	cpus {
+		cpu@0 {
+			status = "okay";
+		};
+		cpu@4 {
+			status = "disabled";
+		};
+	};
+};
+
+&uart1 {
+	reg = <0x60000000 0x1000>;
+};
+
+&qspi0 {
+	status = "disabled";
+};
+
+&spi1 {
+	status = "disabled";
+};
+
+&syscontroller_qspi {
+	status = "disabled";
+};
+
+&gpio2 {
+	status = "disabled";
+};
+
+&i2c0 {
+	status = "disabled";
+};
+
+&i2c1 {
+	status = "disabled";
+};

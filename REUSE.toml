@@ -5,3 +5,9 @@ path = "**"
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 HI-REST and the HFIM contributors"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "benchmarks/zephyr_pi/CMakeLists.txt"
+precedence = "override"
+SPDX-FileCopyrightText = ["2019 Synopsys, Inc.", "2026 HI-REST and the HFIM contributors"]
+SPDX-License-Identifier = "Apache-2.0"

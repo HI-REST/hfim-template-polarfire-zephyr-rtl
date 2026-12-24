@@ -1,0 +1,35 @@
+# zephyr_pi: see benchmarks/zephyr_pi/src/main.c.
+#
+# The board's campaign (hfim-template-polarfire-zephyr-hardware,
+# campaigns/zephyr_pi_register.yaml) on rocket4: one bit of x1, x2 or
+# x8..x15 flipped when a core arrives at test_thread(), the function each
+# of the 16 threads runs. The golden records every arrival (16, one per
+# thread); a fault draws one uniformly, and target_core: arriving puts it
+# in the registers of the core that arrived, so the fault is in the thread
+# that has just started test_thread. target_core: random (as the board's
+# campaign) draws the core apart from the arrival instead, and lands on
+# the arriving core in about one row of four.
+#
+# Nothing stops at the arrival, as GDB does on QEMU and the board: the bit
+# is flipped right after the clock edge on which the core retires
+# test_thread's first instruction, with the instructions in flight on
+# every core (README.md, "Breakpoint on RTL").
+#
+#   hfim run campaigns/zephyr_pi_register.yaml
+
+campaign_name: "zephyr_pi_register"
+description: "register SEU on the arriving Rocket core at test_thread, Zephyr SMP pi (rocket4)"
+
+include: zephyr_pi/zephyr_pi.yaml
+target_core: arriving
+
+seed: 1234
+num_injections: 20
+num_workers: 4
+
+injection_mode: "breakpoint"
+inject_at_symbol: "test_thread"
+
+target_registers: ["x1", "x2", "x8", "x9", "x10", "x11", "x12", "x13", "x14", "x15"]
+
+output_dir: "results/zephyr_pi_register"
