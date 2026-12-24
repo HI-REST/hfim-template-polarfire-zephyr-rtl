@@ -256,7 +256,9 @@ the same golden, cycle for cycle, and a seed the same rows.
   arrival, then the core), so one seed gives the same rows on both when
   both goldens count 16 arrivals; with `target_core: arriving` no core is
   drawn and the row's core is the arrival's. On QEMU the core that takes
-  arrival K changes from run to run (MTTCG); here it is fixed.
+  arrival K changes from run to run (MTTCG), and when several cores are at
+  the point HFIM draws one from the seed and the injection id, so a rerun
+  that finds another set there can take another; here it is fixed.
 - **Targets.** `fault: register`, x1 to x31 of a core, `single_bit_flip`:
   hfim-sim-rtl 0.9.0 has no other target on rocket4 (no flip-flops, caches,
   memory, float registers or stuck-at).
